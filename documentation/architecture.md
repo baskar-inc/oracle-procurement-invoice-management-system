@@ -1,47 +1,60 @@
 # Architecture
 
-## Current Architecture
+## Deployed Architecture
 
-Business Process
-      |
-      v
-Procurement Transaction Layer
-      |
-      +--> Requisition
-      |       |
-      |       v
-      |   Requisition Lines
-      |       |
-      |       v
-      |   Purchase Order
-      |       |
-      |       v
-      |   PO Lines
-      |       |
-      |       v
-      |   Receipts
-      |       |
-      |       v
-      |   Receipt Lines
-      |       |
-      |       v
-      |   Supplier Invoices
-      |       |
-      |       v
-      |   Invoice Lines
-      |       |
-      |       v
-      |   Payments
-      |
-      +--> Approval History
-      |
-      +--> Audit History
+```text
+Browser
+  |
+  v
+Oracle APEX 26.2.1 (App 100, alias PIM)
+  |-- Page 1   Dashboard (PL/SQL region)
+  |-- Pages 2-17  Read-only Interactive Grids
+  |-- Page 18  3-Way Match (selector + Validate / Approve / Pay)
+  |
+  v
+PIM_INVOICE_PKG (PL/SQL)
+  |-- xxv_invoice_match  (SQL view: qty + price comparison)
+  |-- validate_invoice
+  |-- approve_invoice
+  |-- create_payment
+  |-- add_audit
+  |
+  v
+16 XX tables (Oracle Autonomous Database 23ai)
+```
 
-Master Data
-  |-- Departments -> Employees
-  |-- Suppliers -> Supplier Sites
-  `-- Items
+## Business Process
+
+```text
+Requisition
+  |-- Requisition Lines
+  |-- Approval History
+  v
+Purchase Order
+  |-- PO Lines
+  v
+Receipts
+  |-- Receipt Lines
+  v
+Supplier Invoices
+  |-- Invoice Lines
+  v
+3-Way Match  <-- PO line + receipt line + invoice line
+  v
+Validation -> Approval -> Payment
+  |
+  v
+Audit History
+```
+
+Master data:
+
+```text
+Departments -> Employees
+Suppliers -> Supplier Sites
+Items
+```
 
 ## Implementation Boundary
 
-The repository currently represents the database layer and sample transaction data. PL/SQL business logic is the next implementation layer and is intentionally not marked as complete.
+The database, PL/SQL, and APEX layers are implemented and deployed. The APEX data pages are read-only reports; the transactional workflow is concentrated on the 3-Way Match page. Transaction entry forms and a REST import endpoint are future work.
