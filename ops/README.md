@@ -32,6 +32,26 @@ No database password, wallet, or API key is stored in the repository or in GitHu
 
 A stopped database keeps its data. Do not leave it stopped for long: Oracle may reclaim an Always Free database after **90 days** cumulative in the stopped state. Starting it resets that counter.
 
+## WhatsApp alerts (optional)
+
+The workflow can send a WhatsApp message when the heartbeat fails. It uses the free [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) personal API; no paid service is needed.
+
+1. Open the CallMeBot WhatsApp page on your phone. It currently says the bot is full, so the activation number may be hidden; check back if no number is shown.
+2. Save the displayed number as a contact, then send it this exact message on WhatsApp: `I allow callmebot to send me messages`.
+3. The bot replies with your personal API key.
+4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**:
+   - `WHATSAPP_PHONE` — your number with country code, for example `+919876543210`.
+   - `CALLMEBOT_APIKEY` — the key from the bot.
+5. Test it: **Actions → Keep ADB demo alive → Run workflow**, tick **Send a test WhatsApp message**, and run.
+
+If CallMeBot activation stays closed, the free alternatives are:
+
+- **Telegram bot** — free and immediate, but not WhatsApp. It can be added to this workflow.
+- **Meta WhatsApp Cloud API test number** — official and free for up to 5 verified recipients, but it needs a Meta developer app, a permanent token, and an approved template for business-initiated messages.
+- **GitHub email** — GitHub already emails the repository owner when a scheduled run fails.
+
+Do not commit your phone number or API key. They belong in GitHub Secrets only.
+
 ## Backup heartbeat (optional)
 
 GitHub Actions is reliable, but you can add a second independent check for free with [cron-job.org](https://cron-job.org) or [UptimeRobot](https://uptimerobot.com): create a monitor that requests the same login URL once a day and alerts you if it is not HTTP 200. This is optional; one successful request per week is enough to prevent the 7-day stop.

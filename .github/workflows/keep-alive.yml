@@ -5,12 +5,19 @@ name: Keep ADB demo alive
 # HTTPS request to the public APEX app every day. Rendering the login page
 # runs SQL against the database, which resets Oracle's inactivity timer.
 #
-# No database password, wallet, or API key is stored in this repository.
+# No database password or wallet is stored in this repository. Optional
+# WhatsApp alerts read the phone number and CallMeBot key from GitHub Secrets.
 
 on:
   schedule:
     - cron: '17 3 * * *' # 03:17 UTC = 08:47 IST, daily
   workflow_dispatch:
+    inputs:
+      test_whatsapp:
+        description: 'Send a test WhatsApp message (requires WHATSAPP_PHONE and CALLMEBOT_APIKEY secrets)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -65,6 +72,38 @@ jobs:
             git push origin HEAD:main
           else
             echo "Heartbeat already recorded for $week; no commit needed."
+          fi
+
+      - name: WhatsApp notification
+        if: ${{ failure() || (github.event_name == 'workflow_dispatch' && inputs.test_whatsapp) }}
+        env:
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WHATSAPP_PHONE:-}" ] || [ -z "${CALLMEBOT_APIKEY:-}" ]; then
+            echo "::notice::WhatsApp secrets are not set (WHATSAPP_PHONE, CALLMEBOT_APIKEY); skipping WhatsApp notification."
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test_whatsapp }}" = "true" ]; then
+            message="✅ PIM WhatsApp test: ADB keep-alive alerts are working. $(date -u '+%Y-%m-%d %H:%M UTC')"
+          else
+            message="❌ PIM keep-alive FAILED. P2P-DB may be stopped. Start it in the OCI console, wait 5 minutes, then re-run: $RUN_URL"
+          fi
+
+          response=$(curl -sS --max-time 30 -G 'https://api.callmebot.com/whatsapp.php' \
+            --data-urlencode "phone=$WHATSAPP_PHONE" \
+            --data-urlencode "text=$message" \
+            --data-urlencode "apikey=$CALLMEBOT_APIKEY" || true)
+
+          clean=$(echo "$response" | sed -e 's/<[^>]*>/ /g' | tr -s ' ')
+          printf '%s\n' "${clean:0:300}"
+          if echo "$response" | grep -q 'Message queued'; then
+            echo "WhatsApp message queued by CallMeBot."
+          else
+            echo "::warning::CallMeBot did not confirm the message. Check the API key and activation."
           fi
 
       - name: Summary
