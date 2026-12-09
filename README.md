@@ -7,6 +7,10 @@ A working Procure-to-Pay (P2P) portfolio project built on **Oracle Autonomous Da
 
 > The demo is public and writable by design, so visitors can press Validate / Approve / Pay. If the data has been changed, reset it with `plsql/reset_demo.sql`.
 
+### Keeping the demo online
+
+Oracle stops Always Free databases after 7 days without activity. A GitHub Actions workflow (`.github/workflows/keep-alive.yml`) opens the public APEX login page daily, which runs SQL and resets that timer. See [`ops/README.md`](ops/README.md) for how it works and what to do if the database is ever stopped.
+
 ---
 
 ## Screenshots

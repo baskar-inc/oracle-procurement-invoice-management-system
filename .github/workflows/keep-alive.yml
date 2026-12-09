@@ -1,0 +1,79 @@
+name: Keep ADB demo alive
+
+# Oracle stops Always Free Autonomous Databases after 7 days without
+# database connections or CPU activity. This workflow makes an anonymous
+# HTTPS request to the public APEX app every day. Rendering the login page
+# runs SQL against the database, which resets Oracle's inactivity timer.
+#
+# No database password, wallet, or API key is stored in this repository.
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC = 08:47 IST, daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keep-adb-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping APEX and record heartbeat
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_URL: https://GF5DF113B87E7C3-P2PDB.adb.ap-hyderabad-1.oraclecloudapps.com/ords/r/p2p/pim/login
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Ping the live APEX app
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3; do
+            code=$(curl -sS -L --max-time 60 \
+              -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' \
+              -o /tmp/pim.html -w '%{http_code}' "$APP_URL" || true)
+            echo "Attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ] && grep -qi 'PIM' /tmp/pim.html; then
+              ok=1
+              break
+            fi
+            sleep 20
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::APEX did not return the login page. P2P-DB may be stopped. Start it in the OCI console, wait about 5 minutes, then re-run this workflow."
+            exit 1
+          fi
+          echo "APEX login page rendered successfully (database is active)."
+
+      - name: Record weekly heartbeat
+        run: |
+          set -euo pipefail
+          week=$(date -u +%G-W%V)
+          mkdir -p ops
+          if [ "$(cat ops/last-heartbeat.txt 2>/dev/null || true)" != "$week" ]; then
+            echo "$week" > ops/last-heartbeat.txt
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add ops/last-heartbeat.txt
+            git commit -m "chore: ADB heartbeat $week [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "Heartbeat already recorded for $week; no commit needed."
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### ADB keep-alive"
+            echo ""
+            echo "- App: $APP_URL"
+            echo "- Run: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "- Result: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
