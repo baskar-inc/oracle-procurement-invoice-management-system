@@ -1,0 +1,138 @@
+erDiagram
+    XXDEPARTMENTS {
+        NUMBER department_id PK
+        VARCHAR2 department_name
+        VARCHAR2 status
+    }
+    XXEMPLOYEES {
+        NUMBER employee_id PK
+        NUMBER department_id FK
+        VARCHAR2 employee_number
+        VARCHAR2 status
+    }
+    XXSUPPLIERS {
+        NUMBER supplier_id PK
+        VARCHAR2 supplier_name
+        VARCHAR2 status
+    }
+    XXSUPPLIER_SITES {
+        NUMBER supplier_site_id PK
+        NUMBER supplier_id FK
+        VARCHAR2 site_code
+        VARCHAR2 status
+    }
+    XXITEMS {
+        NUMBER item_id PK
+        VARCHAR2 item_code
+        VARCHAR2 item_name
+        NUMBER standard_price
+    }
+    XXREQUISITIONS {
+        NUMBER requisition_id PK
+        NUMBER requested_by FK
+        NUMBER approved_by FK
+        VARCHAR2 status
+        VARCHAR2 approval_status
+    }
+    XXREQUISITION_LINES {
+        NUMBER requisition_line_id PK
+        NUMBER requisition_id FK
+        NUMBER item_id FK
+        NUMBER quantity
+        NUMBER estimated_price
+    }
+    XXPURCHASE_ORDER {
+        NUMBER purchase_order_id PK
+        NUMBER supplier_id FK
+        NUMBER supplier_site_id FK
+        NUMBER buyer_id FK
+        NUMBER approved_by FK
+        VARCHAR2 po_number
+        VARCHAR2 status
+    }
+    XXPO_LINES {
+        NUMBER po_line_id PK
+        NUMBER purchase_order_id FK
+        NUMBER item_id FK
+        NUMBER quantity
+        NUMBER unit_price
+    }
+    XXRECEIPTS {
+        NUMBER receipt_id PK
+        NUMBER purchase_order_id FK
+        NUMBER supplier_id FK
+        NUMBER received_by FK
+        VARCHAR2 receipt_number
+        VARCHAR2 status
+    }
+    XXRECEIPT_LINES {
+        NUMBER receipt_line_id PK
+        NUMBER receipt_id FK
+        NUMBER po_line_id FK
+        NUMBER received_quantity
+        NUMBER accepted_quantity
+    }
+    XXINVOICES {
+        NUMBER invoice_id PK
+        NUMBER supplier_id FK
+        NUMBER supplier_site_id FK
+        VARCHAR2 invoice_number
+        VARCHAR2 status
+        VARCHAR2 validation_status
+    }
+    XXINVOICE_LINES {
+        NUMBER invoice_line_id PK
+        NUMBER invoice_id FK
+        NUMBER po_line_id FK
+        NUMBER item_id FK
+        NUMBER quantity
+        NUMBER unit_price
+    }
+    XXPAYMENTS {
+        NUMBER payment_id PK
+        NUMBER invoice_id FK
+        NUMBER supplier_id FK
+        NUMBER payment_amount
+        VARCHAR2 status
+    }
+    XXAPPROVAL_HISTORY {
+        NUMBER approval_history_id PK
+        NUMBER approver_id FK
+        VARCHAR2 transaction_type
+        NUMBER transaction_id
+        VARCHAR2 approval_status
+    }
+    XXAUDIT_HISTORY {
+        NUMBER audit_history_id PK
+        NUMBER changed_by FK
+        VARCHAR2 table_name
+        NUMBER record_id
+        VARCHAR2 action_type
+    }
+
+    XXDEPARTMENTS ||--o{ XXEMPLOYEES : has_employees
+    XXSUPPLIERS ||--o{ XXSUPPLIER_SITES : has_sites
+    XXEMPLOYEES ||--o{ XXREQUISITIONS : requests
+    XXEMPLOYEES ||--o{ XXREQUISITIONS : approves
+    XXREQUISITIONS ||--|{ XXREQUISITION_LINES : contains
+    XXITEMS ||--o{ XXREQUISITION_LINES : requested_as
+    XXSUPPLIERS ||--o{ XXPURCHASE_ORDER : supplies
+    XXSUPPLIER_SITES ||--o{ XXPURCHASE_ORDER : billed_from
+    XXEMPLOYEES ||--o{ XXPURCHASE_ORDER : buys
+    XXEMPLOYEES ||--o{ XXPURCHASE_ORDER : approves
+    XXPURCHASE_ORDER ||--|{ XXPO_LINES : contains
+    XXITEMS ||--o{ XXPO_LINES : ordered_as
+    XXPURCHASE_ORDER ||--o{ XXRECEIPTS : received_against
+    XXSUPPLIERS ||--o{ XXRECEIPTS : ships
+    XXEMPLOYEES ||--o{ XXRECEIPTS : receives
+    XXRECEIPTS ||--|{ XXRECEIPT_LINES : contains
+    XXPO_LINES ||--o{ XXRECEIPT_LINES : fulfilled_by
+    XXSUPPLIERS ||--o{ XXINVOICES : invoices
+    XXSUPPLIER_SITES ||--o{ XXINVOICES : bills_from
+    XXINVOICES ||--|{ XXINVOICE_LINES : contains
+    XXPO_LINES ||--o{ XXINVOICE_LINES : matched_to
+    XXITEMS ||--o{ XXINVOICE_LINES : invoiced_as
+    XXINVOICES ||--o{ XXPAYMENTS : paid_by
+    XXSUPPLIERS ||--o{ XXPAYMENTS : receives
+    XXEMPLOYEES ||--o{ XXAPPROVAL_HISTORY : acts_as_approver
+    XXEMPLOYEES ||--o{ XXAUDIT_HISTORY : changes

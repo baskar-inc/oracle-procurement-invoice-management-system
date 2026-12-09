@@ -9,7 +9,7 @@ Demo login: `DEMO` / `Demo#2026`
 
 The source set now includes:
 
-- 16-table DDL with primary keys and 27 foreign keys
+- 16-table DDL with primary keys and 26 foreign keys
 - Deterministic P2P seed data
 - Line-level 3-way match view (`xxv_invoice_match`)
 - PL/SQL package (`PIM_INVOICE_PKG`) for validation, approval, payment, and audit
@@ -22,7 +22,7 @@ The source set now includes:
 
 | Check | Result |
 |---|---|
-| Schema creation | 16 tables, 27 FKs |
+| Schema creation | 16 tables, 26 FKs |
 | Seed load | 34/34 statements, 0 errors |
 | Package compile | 7/7 objects valid |
 | Package test | 2/2 checks pass, rollback |

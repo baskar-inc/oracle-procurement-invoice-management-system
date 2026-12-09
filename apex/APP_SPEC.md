@@ -16,7 +16,7 @@
 | Platform | OCI Autonomous Database (Always Free), APEX 26.2.1 |
 | Application | App 100, alias `pim`, 18 pages including login |
 | Authentication | APEX Accounts (login page 9999) |
-| Database | 16 tables, 27 foreign keys, seeded P2P flow |
+| Database | 16 tables, 26 foreign keys, seeded P2P flow |
 | PL/SQL | `PIM_INVOICE_PKG`, `xxv_invoice_match`, 3 sequences |
 | Dashboard | Page 1 — four live counters (requisitions, receipts, open invoices, exceptions) |
 | 3-Way Match | Page 18 — invoice selector + Validate / Approve / Pay buttons |

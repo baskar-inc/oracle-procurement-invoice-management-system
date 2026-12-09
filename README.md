@@ -76,7 +76,7 @@ Every action writes to `xxaudit_history`; approvals also write to `xxapproval_hi
 
 ## Data Model
 
-16 tables, 27 foreign keys, master data plus transactional headers and lines:
+16 tables, 26 foreign keys, master data plus transactional headers and lines:
 
 | Group | Tables |
 |---|---|
@@ -94,6 +94,12 @@ Key relationships:
 - PO line → receipt lines → invoice lines
 - Invoice → invoice lines / payments
 - Every transaction → approval and audit history
+
+**Entity-relationship diagram**
+
+![P2P entity-relationship diagram](docs/er_diagram.png)
+
+The diagram source is in [`docs/er_diagram.mmd`](docs/er_diagram.mmd).
 
 ---
 
@@ -121,7 +127,7 @@ The table pages are deliberately read-only: the project focuses on the matching 
 
 ```text
 database/
-├── ddl/                  # 16-table DDL + 27 foreign keys
+├── ddl/                  # 16-table DDL + 26 foreign keys
 ├── seed/                 # deterministic P2P sample data
 └── verification/         # reconciliation and integrity queries
 
@@ -135,6 +141,8 @@ apex/
 └── APP_SPEC.md           # as-built notes, demo script, known simplifications
 
 docs/
+├── er_diagram.png
+├── er_diagram.mmd
 └── screenshots/
 
 legacy/source/            # early SQL drafts, kept for history
