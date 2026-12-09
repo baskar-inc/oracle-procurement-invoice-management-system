@@ -19,6 +19,7 @@ A plain network ping, or an HTTP request that never touches the database, is not
 3. It retries three times if the page is slow.
 4. Once a week it commits `ops/last-heartbeat.txt`. This keeps the repository active, because GitHub automatically disables scheduled workflows in public repositories after 60 days without repository activity.
 5. If the page does not load, the workflow fails and GitHub emails the repository owner.
+6. If GitHub ever disables the schedule for repository inactivity, the Actions tab shows it and GitHub sends an email. Click **Enable workflow**. The weekly commit is designed to prevent this.
 
 No database password, wallet, or API key is stored in the repository or in GitHub Secrets. The heartbeat uses the same public login page that visitors use.
 

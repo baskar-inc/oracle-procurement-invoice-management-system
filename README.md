@@ -5,6 +5,8 @@ A working Procure-to-Pay (P2P) portfolio project built on **Oracle Autonomous Da
 **Live demo:** [PIM – Procure to Pay](https://GF5DF113B87E7C3-P2PDB.adb.ap-hyderabad-1.oraclecloudapps.com/ords/r/p2p/pim/login)
 **Demo login:** `DEMO` / `Demo#2026`
 
+[![Keep ADB alive](https://github.com/baskar-inc/oracle-procurement-invoice-management-system/actions/workflows/keep-alive.yml/badge.svg)](https://github.com/baskar-inc/oracle-procurement-invoice-management-system/actions/workflows/keep-alive.yml)
+
 > The demo is public and writable by design, so visitors can press Validate / Approve / Pay. If the data has been changed, reset it with `plsql/reset_demo.sql`.
 
 ### Keeping the demo online
